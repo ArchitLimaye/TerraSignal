@@ -1,0 +1,102 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#20322f">
+  <meta name="description" content="Organize post-disaster field reports, review extracted damage details, and explore reported impact by event and affected area.">
+  <title>TerraSignal — Field damage assessment</title>
+  <link rel="icon" type="image/svg+xml" href="{{ url_for('static', filename='favicon.svg') }}">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Manrope:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="{{ url_for('static', filename='landing.css') }}">
+</head>
+<body class="landing-page">
+  <div class="landing-shell" id="top">
+    <header class="site-header">
+      <a class="site-brand" href="#top" aria-label="TerraSignal home">
+        <span class="site-brand-mark" aria-hidden="true"><svg viewBox="0 0 32 32"><path d="M16 23.5s-8.2-7.3-8.2-13a8.2 8.2 0 1 1 16.4 0c0 5.7-8.2 13-8.2 13Z"/><circle cx="16" cy="10.5" r="2.6"/><path d="M3.5 27c4.2-2.2 7.2-2.2 11.3 0 4.4 2.3 7.1 2.3 13.7 0"/></svg></span>
+        <span class="site-brand-copy"><strong>TerraSignal</strong><small>FIELD DAMAGE ASSESSMENT</small></span>
+      </a>
+      <nav class="site-nav" aria-label="Main navigation">
+        <a href="#workflow">How it works</a>
+        <a href="#principles">Review principles</a>
+        <a class="site-nav-cta" href="{{ url_for('home') }}">Open workspace <span aria-hidden="true">→</span></a>
+      </nav>
+    </header>
+
+    <main>
+      <section class="landing-hero" aria-labelledby="hero-title">
+        <div class="hero-copy">
+          <p class="eyebrow">POST-DISASTER DAMAGE ASSESSMENT</p>
+          <h1 id="hero-title">A clearer picture of reported damage.</h1>
+          <p class="hero-description">Bring field reports together by event and affected area. Review extracted details, then explore what the reports say about damage, locations, and severity.</p>
+          <div class="hero-actions">
+            <a class="primary-link" href="{{ url_for('home') }}">Open TerraSignal workspace <span aria-hidden="true">→</span></a>
+            <a class="secondary-link" href="#workflow">See how it works</a>
+          </div>
+        </div>
+
+        <aside class="workflow-summary" aria-label="Assessment workflow">
+          <p class="summary-label">ASSESSMENT WORKFLOW</p>
+          <ol>
+            <li><span>01</span><div><strong>Collect reports</strong><p>Keep field observations with the event they describe.</p></div></li>
+            <li><span>02</span><div><strong>Review details</strong><p>Check locations, assets, quantities, and severity.</p></div></li>
+            <li><span>03</span><div><strong>Explore patterns</strong><p>Compare reported damage by category and place.</p></div></li>
+          </ol>
+        </aside>
+      </section>
+
+      <div class="landing-ribbon" aria-label="Workspace contents">
+        <span>EVENTS</span><i></i><span>FIELD REPORTS</span><i></i><span>AFFECTED AREAS</span><i></i><span>REVIEWABLE SUMMARIES</span>
+      </div>
+
+      <section class="workflow-section" id="workflow" aria-labelledby="workflow-title">
+        <div class="section-intro">
+          <p class="eyebrow">FROM OBSERVATION TO OVERVIEW</p>
+          <h2 id="workflow-title">A practical path from report to review.</h2>
+          <p>Keep the original report close to the information extracted from it.</p>
+        </div>
+        <div class="workflow-steps">
+          <article>
+            <span class="step-number">01</span>
+            <h3>Organize by event</h3>
+            <p>Create an event for a disaster and group reports into scenes for districts, affected areas, or reporting periods.</p>
+          </article>
+          <article>
+            <span class="step-number">02</span>
+            <h3>Review each report</h3>
+            <p>TerraSignal identifies damage details in the text. Correct the assessment against the source report before using it.</p>
+          </article>
+          <article>
+            <span class="step-number">03</span>
+            <h3>Read the summary</h3>
+            <p>See reported damage by category and location, with explicit severity and quantities shown in their stated units.</p>
+          </article>
+        </div>
+      </section>
+
+      <section class="review-section" id="principles" aria-labelledby="review-title">
+        <div class="review-copy">
+          <p class="eyebrow">BUILT FOR REVIEW</p>
+          <h2 id="review-title">Keep the source and the summary in view.</h2>
+          <p>TerraSignal is designed to make reported information easier to organize and check. It does not turn a field report into a verified damage assessment.</p>
+        </div>
+        <ul class="review-points">
+          <li><span>01</span><div><strong>Unstated details stay blank</strong><p>Missing quantities and severity are not inferred.</p></div></li>
+          <li><span>02</span><div><strong>Different units stay separate</strong><p>For example, kilometers and item counts are not added together.</p></div></li>
+          <li><span>03</span><div><strong>Reports remain reviewable</strong><p>Read the submitted text alongside its extracted details.</p></div></li>
+        </ul>
+      </section>
+
+      <section class="closing-section">
+        <div><p class="eyebrow">TERRASIGNAL WORKSPACE</p><h2>Start with the reports you have.</h2></div>
+        <a class="primary-link" href="{{ url_for('home') }}">Open workspace <span aria-hidden="true">→</span></a>
+      </section>
+    </main>
+
+    <footer class="site-footer"><a href="#top">TerraSignal</a><span>Post-disaster damage assessment · Reported impact for review</span></footer>
+  </div>
+</body>
+</html>

@@ -15,7 +15,8 @@ The platform combines explainable rule-based extraction with local NLP-based pla
 - **Interactive Analytics Dashboard:** Visualize damage statistics and report insights using interactive charts.
 - **Data Export:** Export reports in CSV and JSON formats.
 - **Local Data Storage:** Store application data using SQLite.
-- **Dashboard Interface:** A refreshed dark-themed interface with rounded cards and amber and steel-blue accents.
+- **Assessment Landing Page:** Explain the report workflow and review principles before opening the workspace.
+- **Dashboard Interface:** Review event summaries, locations, severity, and quantities with a fieldwork-focused interface.
 - **Custom Branding:** Updated browser favicon and sidebar logo featuring a location and terrain signal icon.
 
 ## Tech Stack
@@ -105,13 +106,15 @@ The first installation downloads the spaCy English language model, `en_core_web_
 python app.py
 ```
 
-**6. Open the application**
+**6. Open TerraSignal**
 
-Visit the following URL in your browser:
+Visit the landing page at `/landing`, then select **Open workspace**. You can also go straight to the workspace at `/`.
 
 ```text
-http://127.0.0.1:5000
+http://127.0.0.1:5000/landing
 ```
+
+The workspace is available directly at `http://127.0.0.1:5000/`.
 
 ## Report Processing
 

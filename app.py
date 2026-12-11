@@ -274,6 +274,10 @@ def create_app(test_config: dict | None = None) -> Flask:
     def home():
         return render_template("index.html")
 
+    @app.get("/landing")
+    def landing():
+        return render_template("landing.html")
+
     @app.get("/api/events")
     def list_events():
         db = load()

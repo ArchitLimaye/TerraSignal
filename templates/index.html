@@ -3,7 +3,8 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta name="theme-color" content="#08090b">
+  <meta name="theme-color" content="#20322f">
+  <meta name="description" content="Organize post-disaster field reports, affected areas, and damage assessments by event.">
   <title>TerraSignal — Damage Assessor</title>
   <link rel="icon" type="image/svg+xml" href="{{ url_for('static', filename='favicon.svg') }}">
   <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -15,25 +16,25 @@
 <body>
   <div class="app-shell">
     <aside class="sidebar">
-      <a class="brand" href="#" aria-label="TerraSignal home">
+      <a class="brand" href="{{ url_for('landing') }}" aria-label="TerraSignal home">
         <span class="brand-mark"><svg viewBox="0 0 32 32" aria-hidden="true"><path class="brand-pin" d="M16 23.5s-8.2-7.3-8.2-13a8.2 8.2 0 1 1 16.4 0c0 5.7-8.2 13-8.2 13Z"/><circle class="brand-node" cx="16" cy="10.5" r="2.6"/><path class="brand-ground" d="M3.5 27c4.2-2.2 7.2-2.2 11.3 0 4.4 2.3 7.1 2.3 13.7 0"/></svg></span>
-        <span><strong>TerraSignal</strong><small>DISASTER INTELLIGENCE</small></span>
+        <span><strong>TerraSignal</strong><small>FIELD DAMAGE ASSESSMENT</small></span>
       </a>
       <div class="sidebar-label">WORKSPACE</div>
-      <button class="nav-item active" id="eventsNav"><span class="nav-icon">▦</span> Events <span class="nav-count" id="eventCount">0</span></button>
+      <button class="nav-item active" id="eventsNav"><span class="nav-icon"><svg class="ui-icon" viewBox="0 0 24 24" aria-hidden="true"><rect x="3.5" y="4" width="17" height="16" rx="2"/><path d="M8 2.75v2.5M16 2.75v2.5M3.5 9h17M8 13h2M14 13h2M8 16.5h2"/></svg></span> Events <span class="nav-count" id="eventCount">0</span></button>
       <div class="sidebar-label events-label">YOUR EVENTS <button id="sideAddEvent" class="mini-add" aria-label="Create an event">+</button></div>
       <div id="eventList" class="event-list"><div class="sidebar-empty">Your events will appear here.</div></div>
     </aside>
 
     <div class="main-column">
       <header class="topbar">
-        <div class="crumbs"><span class="crumb-home">TERRASIGNAL</span><span class="crumb-slash">/</span><span id="breadcrumbCurrent">EVENTS</span></div>
-        <div class="top-actions"><button class="button button-dark button-small" id="topAddEvent"><span>＋</span> New event</button></div>
+        <div class="crumbs"><a class="crumb-home" href="{{ url_for('landing') }}">TERRASIGNAL</a><span class="crumb-slash">/</span><span id="breadcrumbCurrent">EVENTS</span></div>
+        <div class="top-actions"><button class="button button-dark button-small" id="topAddEvent"><svg class="ui-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg> New event</button></div>
       </header>
       <main id="mainView" class="main-view" aria-live="polite">
         <div class="loading-state"><span class="spinner"></span> Loading your workspace…</div>
       </main>
-      <footer class="app-footer"><span>TERRASIGNAL · POST-DISASTER DAMAGE ASSESSOR</span><span>Reported impact · For situational awareness</span></footer>
+      <footer class="app-footer"><span>TERRASIGNAL · POST-DISASTER DAMAGE ASSESSOR</span><span>Reported impact · Review before use</span></footer>
     </div>
   </div>
 
@@ -65,7 +66,7 @@
       <div class="modal-head"><div><span class="eyebrow">REVIEW EXTRACTION</span><h2>Check this assessment</h2></div><button type="button" class="icon-button" data-close="reviewDialog" aria-label="Close">×</button></div>
       <input type="hidden" name="id"><div class="original-report" id="reviewOriginal"></div>
       <div class="field-row"><label>Extracted location<input name="location" maxlength="120" placeholder="Not identified"></label><label>Disaster type<input name="disaster_type" maxlength="80" placeholder="Not identified"></label></div>
-      <div class="review-section-head"><div><h3>Damage mentions</h3><p>Blank quantities remain unquantified; choose severity only when the report states it.</p></div><button type="button" class="button button-outline button-small" id="addDamage">＋ Add item</button></div>
+      <div class="review-section-head"><div><h3>Damage mentions</h3><p>Blank quantities remain unquantified; choose severity only when the report states it.</p></div><button type="button" class="button button-outline button-small" id="addDamage"><svg class="ui-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg> Add item</button></div>
       <div id="damageEditor" class="damage-editor"></div>
       <div class="modal-actions"><button type="button" class="button button-quiet" data-close="reviewDialog">Cancel</button><button type="submit" class="button button-dark">Save assessment <span>→</span></button></div>
     </form>

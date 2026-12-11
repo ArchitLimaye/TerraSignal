@@ -16,6 +16,20 @@
   const selectedScene = () => state.scenes.find((scene) => scene.id === state.sceneId);
   const activeReports = () => state.sceneId ? state.reports.filter((report) => report.scene_id === state.sceneId) : state.reports;
   const activeSummary = () => state.summary || {};
+  const icons = {
+    events: '<rect x="3.5" y="4" width="17" height="16" rx="2"/><path d="M8 2.75v2.5M16 2.75v2.5M3.5 9h17M8 13h2M14 13h2M8 16.5h2"/>',
+    pin: '<path d="M19 10c0 5-7 11-7 11S5 15 5 10a7 7 0 1 1 14 0Z"/><circle cx="12" cy="10" r="2.25"/>',
+    folder: '<path d="M3 6.5A1.5 1.5 0 0 1 4.5 5h5l2 2h8A1.5 1.5 0 0 1 21 8.5v9a1.5 1.5 0 0 1-1.5 1.5h-15A1.5 1.5 0 0 1 3 17.5Z"/><path d="M3.5 9h17"/>',
+    report: '<path d="M6 3.5h8l4 4v13H6a2 2 0 0 1-2-2v-13a2 2 0 0 1 2-2Z"/><path d="M14 3.5v5h4M8 12h7M8 15.5h7"/>',
+    damage: '<path d="M3.5 20V9l8.5-5 8.5 5v11h-17Z"/><path d="m10 20 2-4-2-1 4-6-1 5 2 1-3 5"/>',
+    categories: '<rect x="4" y="4" width="6" height="6" rx="1"/><rect x="14" y="4" width="6" height="6" rx="1"/><rect x="4" y="14" width="6" height="6" rx="1"/><rect x="14" y="14" width="6" height="6" rx="1"/>',
+    measure: '<path d="M4 5h16v14H4z"/><path d="M8 5v4M12 5v2.5M16 5v4M8 19v-4M12 19v-2.5M16 19v-4"/>',
+    map: '<path d="m3.5 6 5-2 7 2 5-2v14l-5 2-7-2-5 2V6Z"/><path d="M8.5 4v14M15.5 6v14"/>',
+    plus: '<path d="M12 5v14M5 12h14"/>',
+    download: '<path d="M12 3v12M7 10l5 5 5-5M4 20h16"/>',
+  };
+  const icon = (name) => `<svg class="ui-icon" viewBox="0 0 24 24" aria-hidden="true">${icons[name]}</svg>`;
+  const chartColors = ["#197653", "#277ca6", "#c27b16", "#c35138", "#7665a8", "#658b31", "#536b81"];
 
   async function api(url, options = {}) {
     const response = await fetch(url, {
@@ -76,25 +90,23 @@
     $("#breadcrumbCurrent").textContent = "EVENTS";
     if (!state.events.length) {
       main.innerHTML = `
-        <section class="page-intro"><div><span class="eyebrow">YOUR FIELDWORK, ORGANIZED</span><h1>Make sense of the<br>damage, together.</h1><p>Create a disaster event to collect reports, organize affected areas into scenes, and turn field observations into clear, reviewable summaries.</p></div><div class="intro-actions"><button class="button button-dark" data-action="new-event">＋ Create first event <span>→</span></button></div></section>
-        <div class="empty-state"><div class="empty-icon">⌁</div><h2>Your workspace is ready</h2><p>Start with an event, such as a regional flood or earthquake. Reports, scenes, exports, and charts will stay organized inside that event.</p><button class="button button-outline" data-action="new-event">Create an event</button></div>
-        <div class="section-heading"><div><h2>Designed for clear reporting</h2><p>Every number traces back to submitted reports.</p></div></div>
-        <div class="notice">TerraSignal extracts only details it can identify in the submitted text. Unclear quantities and missing severity stay blank for you to review.</div>`;
+        <section class="page-intro"><div><span class="eyebrow">DISASTER RESPONSE WORKSPACE</span><h1>Disaster events</h1><p>Collect field damage reports by event and affected area. Review extracted details before using a summary.</p></div></section>
+        <div class="empty-state"><div class="empty-icon">${icon("folder")}</div><h2>No events yet</h2><p>Create an event to start collecting field reports and organizing affected areas.</p></div>
+        <div class="section-heading"><div><h2>Assessment method</h2><p>Extracted details stay tied to the submitted report.</p></div></div>
+        <div class="notice">Unclear quantities and unstated severity are left blank for review. Dashboard totals describe reports submitted in TerraSignal; they are not verified damage or official loss estimates.</div>`;
       return;
     }
     main.innerHTML = `
-      <section class="page-intro"><div><span class="eyebrow">DISASTER RESPONSE WORKSPACE</span><h1>Events overview</h1><p>Keep each disaster event, affected scene, and reported impact together in one place.</p></div><div class="intro-actions"><button class="button button-dark" data-action="new-event">＋ New event <span>→</span></button></div></section>
-      <div class="section-heading"><div><h2>Active and past events</h2><p>${state.events.length} ${state.events.length === 1 ? "event" : "events"} · Select an event to open its workspace</p></div></div>
-      <div class="event-grid">${state.events.map((event) => eventCard(event)).join("")}</div>
-      <div class="section-heading"><div><h2>Evidence over assumptions</h2><p>Keep reported impact transparent and easy to review.</p></div></div>
-      <div class="notice">Quantities are grouped by their reported units so unlike measures are never added together. Dashboard totals describe reports submitted in TerraSignal, not verified physical damage or official economic loss.</div>`;
+      <section class="page-intro"><div><span class="eyebrow">DISASTER RESPONSE WORKSPACE</span><h1>Disaster events</h1><p>Field reports, affected areas, and assessment summaries organized by event.</p></div></section>
+      <div class="section-heading"><div><h2>All events</h2><p>${state.events.length} ${state.events.length === 1 ? "event" : "events"} · Select an event to open its reports and assessment.</p></div></div>
+      <div class="event-grid">${state.events.map((event) => eventCard(event)).join("")}</div>`;
   }
 
   function eventCard(event) {
     const summary = event.summary || {};
     return `<article class="event-card" data-action="open-event" data-id="${event.id}" tabindex="0" role="button" aria-label="Open ${esc(event.name)}">
       <div class="event-card-top"><span class="event-type">${esc(event.disaster_type || "Disaster event")}</span>${recordMenu(event.name, `<button type="button" data-action="edit-event" data-id="${event.id}">Edit event</button><button type="button" class="record-menu-danger" data-action="delete-event" data-id="${event.id}">Delete event</button>`)}</div>
-      <h3>${esc(event.name)}</h3><div class="event-location">⌖ ${esc(event.location || "Location not set")}</div>
+      <h3>${esc(event.name)}</h3><div class="event-location">${icon("pin")} ${esc(event.location || "Location not set")}</div>
       <div class="event-stats"><div class="event-stat"><strong>${fmt(summary.report_count)}</strong><span>reports</span></div><div class="event-stat"><strong>${fmt(summary.asset_mentions)}</strong><span>damage mentions</span></div><div class="event-stat"><strong>${fmt(event.scene_count)}</strong><span>scenes</span></div></div>
       <div class="event-card-foot"><span>${event.start_date ? dateLabel(event.start_date) : "Reporting period not set"}</span><span class="open-arrow">↗</span></div>
     </article>`;
@@ -102,7 +114,7 @@
 
   function downloadLinks(eventId, sceneId = null) {
     const base = sceneId ? `/api/events/${eventId}/scenes/${sceneId}/export` : `/api/events/${eventId}/export`;
-    return `<div class="download-menu"><a href="${base}?format=csv">↓ CSV</a><a href="${base}?format=json">↓ JSON</a></div>`;
+    return `<div class="download-menu"><a href="${base}?format=csv">${icon("download")} CSV</a><a href="${base}?format=json">${icon("download")} JSON</a></div>`;
   }
 
   function recordMenu(label, actions) {
@@ -152,15 +164,14 @@
     const severities = summary.severity_mentions || {};
     const quantities = summary.quantity_totals || {};
     const qtyText = Object.values(quantities).reduce((count, units) => count + Object.keys(units).length, 0);
-    const breakdown = Object.entries(quantities).flatMap(([name, units]) => Object.entries(units).map(([unit, amount]) => `${fmt(amount)} ${unit} ${name.toLowerCase()}`));
-    const sceneCards = state.scenes.length ? `<div class="scene-strip">${state.scenes.slice(0, 3).map(sceneCard).join("")}</div>` : `<div class="empty-state"><div class="empty-icon">⌖</div><h2>Add your first scene</h2><p>Organize reports by district, affected area, incident, or reporting period.</p><button class="button button-outline" data-action="new-scene">＋ Create a scene</button></div>`;
+    const breakdown = Object.entries(quantities).flatMap(([name, units]) => Object.entries(units).map(([unit, amount]) => ({ name, unit, amount })));
+    const sceneCards = state.scenes.length ? `<div class="scene-strip">${state.scenes.slice(0, 3).map(sceneCard).join("")}</div>` : `<div class="empty-state"><div class="empty-icon">${icon("map")}</div><h2>No scenes yet</h2><p>Scenes group reports for a district, affected area, or reporting period.</p><button class="button button-outline" data-action="new-scene">${icon("plus")} Create a scene</button></div>`;
     return `
-      <div class="metric-grid">${metricCard("Submitted reports", fmt(summary.report_count), "In this event or selected scene", "▤")}${metricCard("Damage mentions", fmt(summary.asset_mentions), "Extracted from submitted reports", "⌁")}${metricCard("Categories affected", fmt(summary.categories_affected), "Distinct infrastructure categories", "◫")}${metricCard("With quantities", fmt(summary.quantified_mentions), qtyText ? `${qtyText} category and unit combinations` : "No quantities extracted yet", "#")}</div>
+      <div class="metric-grid">${metricCard("Submitted reports", fmt(summary.report_count), "In this event or selected scene", icon("report"))}${metricCard("Damage mentions", fmt(summary.asset_mentions), "Extracted from submitted reports", icon("damage"))}${metricCard("Categories affected", fmt(summary.categories_affected), "Distinct infrastructure categories", icon("categories"))}${metricCard("With quantities", fmt(summary.quantified_mentions), qtyText ? `${qtyText} category and unit combinations` : "No quantities extracted yet", icon("measure"))}</div>
       <div class="chart-grid"><section class="chart-card"><h3>Damage mentions by category</h3><p class="chart-sub">Each mention comes from a submitted report</p><div id="categoryChart" class="bar-chart"></div></section><section class="chart-card"><h3>Reported damage mix</h3><p class="chart-sub">Share of extracted damage mentions</p><div id="categoryDonut"></div></section></div>
-      <div class="location-grid"><section class="chart-card"><h3>Damage mentions by reported location</h3><p class="chart-sub">Asset mentions grouped by extracted place, then scene or event location</p><div id="locationChart" class="bar-chart"></div></section><section class="chart-card"><h3>Reported severity</h3><p class="chart-sub">Only explicit severity terms are included</p><div class="severity-list">${Object.entries(severities).length ? Object.entries(severities).map(([name, count]) => `<span class="severity-pill">${esc(name)} <strong>${fmt(count)}</strong></span>`).join("") : `<span class="no-chart-data">No severity information identified.</span>`}</div><div class="section-heading" style="margin:20px 0 9px"><div><h3>Quantities by reported unit</h3><p class="chart-sub">Different units are not combined</p></div></div><div class="severity-list">${breakdown.length ? breakdown.map((line) => `<span class="severity-pill">${esc(line)}</span>`).join("") : `<span class="no-chart-data">No explicit quantities identified.</span>`}</div></section></div>
+      <div class="location-grid"><section class="chart-card"><h3>Damage mentions by reported location</h3><p class="chart-sub">Asset mentions grouped by extracted place, then scene or event location</p><div id="locationChart" class="bar-chart"></div></section><section class="chart-card"><h3>Reported severity</h3><p class="chart-sub">Only explicit severity terms are included</p><div class="severity-list">${Object.entries(severities).length ? Object.entries(severities).map(([name, count]) => { const tone = { minor: "minor", moderate: "moderate", severe: "severe" }[String(name).toLowerCase()] || "other"; return `<span class="severity-pill severity-${tone}">${esc(name)} <strong>${fmt(count)}</strong></span>`; }).join("") : `<span class="no-chart-data">No severity information identified.</span>`}</div><div class="section-heading" style="margin:20px 0 9px"><div><h3>Quantities by reported unit</h3><p class="chart-sub">Different units are not combined</p></div></div><div class="severity-list">${breakdown.length ? breakdown.map(({ name, unit, amount }) => `<span class="quantity-pill"><strong>${fmt(amount)} ${esc(unit)}</strong> ${esc(name.toLowerCase())}</span>`).join("") : `<span class="no-chart-data">No explicit quantities identified.</span>`}</div></section></div>
       <div class="section-heading"><div><h2>Scenes</h2><p>Open an area to see its reports and statistics</p></div><button class="text-link" data-action="tab" data-tab="scenes">Manage scenes →</button></div>${sceneCards}
-      <div class="section-heading"><div><h2>Recent reports</h2><p>${reportsForSummaryText(summary.report_count)} in this view</p></div><button class="text-link" data-action="tab" data-tab="reports">View reports →</button></div>${recentReportsMarkup(activeReports().slice(0, 3))}
-      <div class="section-heading"><div><h2>Interpretation note</h2><p>How to read this dashboard</p></div></div><div class="notice">These figures summarize reported damage, not verified physical damage or an official loss assessment. Quantities with different units are kept separate to avoid misleading totals. Review the extracted details before sharing or relying on a summary.</div>`;
+      <div class="section-heading"><div><h2>Recent reports</h2><p>${reportsForSummaryText(summary.report_count)} in this view</p></div><button class="text-link" data-action="tab" data-tab="reports">View reports →</button></div>${recentReportsMarkup(activeReports().slice(0, 3))}`;
   }
 
   function reportsForSummaryText(count) { return `${fmt(count)} ${count === 1 ? "report" : "reports"}`; }
@@ -171,7 +182,10 @@
     const entries = Object.entries(obj || {}).sort((a, b) => b[1] - a[1]);
     if (!entries.length) { element.innerHTML = `<div class="no-chart-data">${emptyText}</div>`; return; }
     const max = Math.max(...entries.map((entry) => Number(entry[1]) || 0), 1);
-    element.innerHTML = entries.map(([label, value]) => `<div class="bar-row" title="${esc(label)}: ${fmt(value)}"><span class="bar-label">${esc(label)}</span><span class="bar-track"><span class="bar-fill" style="width:${Math.max(3, Math.round(Number(value) / max * 100))}%"></span></span><strong class="bar-value">${fmt(value)}</strong></div>`).join("");
+    element.innerHTML = entries.map(([label, value], index) => {
+      const color = elementId === "categoryChart" ? chartColors[index % chartColors.length] : "#197653";
+      return `<div class="bar-row" title="${esc(label)}: ${fmt(value)}"><span class="bar-label">${esc(label)}</span><span class="bar-track"><span class="bar-fill" style="--bar-color:${color};width:${Math.max(3, Math.round(Number(value) / max * 100))}%"></span></span><strong class="bar-value">${fmt(value)}</strong></div>`;
+    }).join("");
   }
 
   function drawDonut(elementId, obj) {
@@ -180,30 +194,29 @@
     const entries = Object.entries(obj || {}).sort((a, b) => b[1] - a[1]);
     const total = entries.reduce((sum, row) => sum + Number(row[1]), 0);
     if (!total) { element.innerHTML = `<div class="no-chart-data">No damage mentions to chart yet.</div>`; return; }
-    const colors = ["#f0a744", "#91a8c0", "#e88947", "#8d94a4", "#bd895f", "#627991"];
     let cursor = 0;
     const stops = entries.map(([, value], index) => {
       const start = cursor;
       cursor += Number(value) / total * 100;
-      return `${colors[index % colors.length]} ${start}% ${cursor}%`;
+      return `${chartColors[index % chartColors.length]} ${start}% ${cursor}%`;
     }).join(", ");
-    element.innerHTML = `<div class="donut-wrap"><div class="donut" style="background:conic-gradient(${stops})"><div class="donut-center"><strong>${fmt(total)}</strong><small>mentions</small></div></div><div class="legend">${entries.slice(0, 6).map(([name, value], index) => `<div class="legend-item"><i class="legend-dot" style="background:${colors[index % colors.length]}"></i><span>${esc(name)}</span><strong>${Math.round(Number(value) / total * 100)}%</strong></div>`).join("")}</div></div>`;
+    element.innerHTML = `<div class="donut-wrap"><div class="donut" style="background:conic-gradient(${stops})"><div class="donut-center"><strong>${fmt(total)}</strong><small>mentions</small></div></div><div class="legend">${entries.map(([name, value], index) => `<div class="legend-item"><i class="legend-dot" style="background:${chartColors[index % chartColors.length]}"></i><span>${esc(name)}</span><strong>${Math.round(Number(value) / total * 100)}%</strong></div>`).join("")}</div></div>`;
   }
 
   function sceneCard(scene) {
     const summary = scene.summary || {};
-    return `<article class="scene-card" data-action="open-scene" data-id="${scene.id}" tabindex="0" role="button"><div class="scene-card-head"><h4>${esc(scene.name)}</h4>${sceneActions(scene)}</div><div class="scene-location">⌖ ${esc(scene.location || "Location not set")}</div><div class="scene-counts"><div><strong>${fmt(summary.report_count)}</strong><small>reports</small></div><div><strong>${fmt(summary.asset_mentions)}</strong><small>mentions</small></div></div></article>`;
+    return `<article class="scene-card" data-action="open-scene" data-id="${scene.id}" tabindex="0" role="button"><div class="scene-card-head"><h4>${esc(scene.name)}</h4>${sceneActions(scene)}</div><div class="scene-location">${icon("pin")} ${esc(scene.location || "Location not set")}</div><div class="scene-counts"><div><strong>${fmt(summary.report_count)}</strong><small>reports</small></div><div><strong>${fmt(summary.asset_mentions)}</strong><small>mentions</small></div></div></article>`;
   }
 
   function scenesMarkup(event) {
-    return `<div class="scene-toolbar"><div><div class="eyebrow">EVENT AREAS</div><h2 style="font:600 18px Manrope,sans-serif;margin:0">Scenes in ${esc(event.name)}</h2><p class="chart-sub">A scene can represent a district, affected area, incident, or reporting period.</p></div><button class="button button-dark" data-action="new-scene">＋ New scene</button></div>
-    ${state.scenes.length ? `<div class="scene-list">${state.scenes.map((scene) => `<article class="scene-row"><div class="scene-row-main"><div class="scene-row-title"><span class="event-bullet"></span><h3>${esc(scene.name)}</h3></div><p>${esc(scene.description || "No scene description")}</p><div class="scene-row-meta">⌖ ${esc(scene.location || "Location not set")} · ${fmt(scene.summary?.report_count)} ${scene.summary?.report_count === 1 ? "report" : "reports"} · ${fmt(scene.summary?.asset_mentions)} damage mentions</div></div><div class="scene-row-actions"><button class="button button-outline button-small" data-action="open-scene" data-id="${scene.id}">Open scene →</button>${downloadLinks(event.id, scene.id)}${sceneActions(scene)}</div></article>`).join("")}</div>` : `<div class="empty-state"><div class="empty-icon">⌖</div><h2>No scenes yet</h2><p>Create a scene to keep reports for an affected area separate while still including them in the event-wide dashboard.</p><button class="button button-outline" data-action="new-scene">Create a scene</button></div>`}
+    return `<div class="scene-toolbar"><div><div class="eyebrow">SCENES</div><h2 style="font:600 18px Manrope,sans-serif;margin:0">Scenes in ${esc(event.name)}</h2><p class="chart-sub">Group reports by district, affected area, or reporting period.</p></div><button class="button button-dark" data-action="new-scene">${icon("plus")} New scene</button></div>
+    ${state.scenes.length ? `<div class="scene-list">${state.scenes.map((scene) => `<article class="scene-row"><div class="scene-row-main"><div class="scene-row-title"><span class="event-bullet"></span><h3>${esc(scene.name)}</h3></div><p>${esc(scene.description || "No scene description")}</p><div class="scene-row-meta">${icon("pin")} ${esc(scene.location || "Location not set")} · ${fmt(scene.summary?.report_count)} ${scene.summary?.report_count === 1 ? "report" : "reports"} · ${fmt(scene.summary?.asset_mentions)} damage mentions</div></div><div class="scene-row-actions"><button class="button button-outline button-small" data-action="open-scene" data-id="${scene.id}">Open scene →</button>${downloadLinks(event.id, scene.id)}${sceneActions(scene)}</div></article>`).join("")}</div>` : `<div class="empty-state"><div class="empty-icon">${icon("map")}</div><h2>No scenes yet</h2><p>Create a scene to keep reports for an affected area separate while still including them in the event-wide dashboard.</p></div>`}
     <div class="section-heading"><div><h2>Event-level data</h2><p>Downloads include every report in this event, across all scenes and event-wide reports.</p></div>${downloadLinks(event.id)}</div>`;
   }
 
   function reportsMarkup(event, reports) {
     const options = [`<option value="">Event-wide report</option>`, ...state.scenes.map((scene) => `<option value="${scene.id}" ${scene.id === state.sceneId ? "selected" : ""}>${esc(scene.name)}</option>`)].join("");
-    return `<div class="report-layout"><section class="panel-card report-form-card"><span class="eyebrow">NEW FIELD REPORT</span><h3>Describe what was affected</h3><p class="chart-sub">Use ordinary language. Keep quantities, units, locations, and severity explicit when known.</p><form id="reportForm"><label>Assign to scene<select name="scene_id">${options}</select></label><label>Damage report<textarea name="text" required maxlength="5000" placeholder="Example: Heavy flooding in Village A damaged 25 houses, two bridges, and approximately 3 km of road. The water supply system is partially damaged."></textarea></label><p class="form-note">A local NLP model helps identify place names; explainable rules extract damage, quantities, and severity. Missing details remain blank. Review and correct each assessment after submitting.</p><button class="button button-dark submit-report" type="submit">Process report <span>→</span></button><div id="reportFormError"></div></form></section>
+    return `<div class="report-layout"><section class="panel-card report-form-card"><span class="eyebrow">ADD REPORT</span><h3>Describe what was affected</h3><p class="chart-sub">Use ordinary language. Include quantities, units, locations, and severity when known.</p><form id="reportForm"><label>Assign to scene<select name="scene_id">${options}</select></label><label>Damage report<textarea name="text" required maxlength="5000" placeholder="Example: Flooding damaged 25 homes, two bridges, and 3 km of road. The water supply system is partially damaged."></textarea></label><p class="form-note">TerraSignal extracts locations and damage details from your report. Check each assessment after submitting; missing quantities or severity remain blank.</p><button class="button button-dark submit-report" type="submit">Process report <span>→</span></button><div id="reportFormError"></div></form></section>
       <section class="report-list-panel"><div class="report-list-head"><div><h3>${state.sceneId ? `Reports · ${esc(selectedScene()?.name || "Scene")}` : "All event reports"}</h3><span class="report-count">${reports.length} ${reports.length === 1 ? "record" : "records"}</span></div><div class="filter-row"><input type="search" id="reportSearch" placeholder="Search reports…" value="${esc(state.filter)}" aria-label="Search reports"></div></div><div id="reportRows" class="report-list">${reportCards(reports)}</div></section></div>`;
   }
 
@@ -351,7 +364,6 @@
   $("#sideAddEvent").addEventListener("click", () => showEventDialog());
   $("#topAddEvent").addEventListener("click", () => showEventDialog());
   $("#eventsNav").addEventListener("click", () => renderHome());
-  $(".brand").addEventListener("click", (event) => { event.preventDefault(); renderHome(); });
   $$('[data-close]').forEach((button) => button.addEventListener("click", () => document.getElementById(button.dataset.close).close()));
 
   $("#eventForm").addEventListener("submit", async (event) => {
